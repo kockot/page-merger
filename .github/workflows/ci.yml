@@ -25,6 +25,31 @@ jobs:
           name: page_merger
           path: dist/page_merger.html
 
+  # Every push to main puts the tool online with GitHub Pages.
+  # Needs Settings > Pages > Source set to "GitHub Actions".
+  pages:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency: pages
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: page_merger
+          path: site
+      - run: mv site/page_merger.html site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
   # Pushing a tag such as v1.0.0 publishes the built file as a release.
   release:
     if: startsWith(github.ref, 'refs/tags/v')

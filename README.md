@@ -31,7 +31,12 @@ If you only need to join a few PDFs as they are, any of these tools will do.
 
 ## Use it
 
-Download `page_merger.html` from the repository's Releases page, or [build it](#build-it), and open it in your browser.
+Two ways, with the same features:
+
+- **Online:** open the project's website, linked under *About* on the repository page. Your files are still processed in your browser and are not uploaded.
+- **Offline:** download `page_merger.html` from the Releases page, or [build it](#build-it), and open it in your browser.
+
+What it does:
 
 - **Add** PDF, JPG, PNG, BMP, TIFF (including multi-page), GIF, WebP and SVG files. Password-protected PDFs ask for their password.
 - **Order** documents by dragging, with the arrows, or by name. Reverse the pages of one document or of the whole PDF.
@@ -67,6 +72,10 @@ npm test
 | `src/page.html` | Markup and styles |
 | `build.js` | Bundles everything into one file |
 | `test/` | Browser tests and their sample files |
+
+## Website
+
+GitHub Actions publishes the tool with GitHub Pages after every push to `main` that passes the tests. To enable it once: **Settings > Pages > Source > GitHub Actions**.
 
 ## Release
 
