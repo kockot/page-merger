@@ -77,6 +77,10 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-## Libraries
+## Licence
+
+Released under the [MIT License](LICENSE).
+
+It includes these libraries under their own licences:
 
 [@cantoo/pdf-lib](https://github.com/cantoo-scribe/pdf-lib) (MIT) writes the PDF, [PDF.js](https://github.com/mozilla/pdf.js) (Apache 2.0) draws the previews and [UTIF](https://github.com/photopea/UTIF.js) (MIT) reads TIFF files. Their licences, and those of their dependencies, are embedded in the built file.
