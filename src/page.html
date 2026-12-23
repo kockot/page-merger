@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page merger</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f3f5f4;--panel:#fff;--ink:#1c2624;--mute:#5a6865;--line:#d3dad7;--on:#dcebe6;
+  --accent:#0f6b57;--accent-ink:#fff;--mat:#2f6d5d;--mat-line:#ffffff1f;--warn:#a13d10;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141a19;--panel:#1c2423;--ink:#e6ecea;--mute:#9aaba6;--line:#35413e;--on:#24403a;
+  --accent:#6cc9b0;--accent-ink:#0c211c;--mat:#1f4a3f;--mat-line:#ffffff17;--warn:#f0a27c;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,"Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:5px;padding:6px 12px;white-space:nowrap}
+button:hover:not(:disabled){border-color:var(--mute)}
+button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+button.link{border:0;background:none;padding:2px 4px;text-decoration:underline;text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=number],input[type=text],input[type=password],select{border:1px solid var(--line);background:var(--panel);border-radius:5px;padding:6px 8px;min-width:0}
+input[type=range]{accent-color:var(--accent);flex:1;min-width:0}
+
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:16px;margin:0 12px 0 0}
+.tools{display:contents}
+.out{margin-left:auto;display:flex;align-items:center;gap:8px}
+.out label{color:var(--mute)}
+#outname{width:170px}
+#notice{display:flex;gap:10px;align-items:center;padding:8px 16px;background:var(--on);border-bottom:1px solid var(--line)}
+#notice span{flex:1;overflow-wrap:anywhere}
+
+#work{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr) 270px}
+.docs{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:var(--panel)}
+.bar{padding:9px 16px;color:var(--mute);border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+#list{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;position:relative}
+.row{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 6px;border-bottom:1px solid var(--line);cursor:default;position:relative}
+.row:hover{background:var(--bg)}
+.row.on{background:var(--on)}
+.row:focus-visible{outline-offset:-2px}
+.row.lift{opacity:.4}
+.row.above::before,.row.below::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--accent)}
+.row.above::before{top:-2px}.row.below::after{bottom:-1px}
+.grip{cursor:grab;color:var(--mute);display:flex}
+svg{width:16px;height:16px;fill:currentColor;display:block}
+.thumb{width:64px;height:64px;flex:none;display:grid;place-items:center}
+.thumb canvas{box-shadow:0 0 0 1px #0003}
+.text{flex:1;min-width:0}
+.name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{color:var(--mute);font-size:12.5px;font-variant-numeric:tabular-nums}
+.pw{display:flex;gap:6px;margin-top:4px}.pw input{width:100px;flex:1}
+.acts{display:flex}
+.ic{border:0;background:none;padding:6px 4px;color:var(--mute)}
+.ic:hover:not(:disabled){color:var(--ink)}
+
+.stage{display:flex;flex-direction:column;min-width:0;min-height:0}
+#mat{flex:1;min-height:0;position:relative;overflow:hidden;display:grid;place-items:center;background-color:var(--mat);
+  background-image:linear-gradient(var(--mat-line) 1px,transparent 1px),linear-gradient(90deg,var(--mat-line) 1px,transparent 1px);
+  background-size:var(--cell,24px) var(--cell,24px);background-position:center}
+#sheet{box-shadow:0 2px 12px #0006}
+.under{display:flex;align-items:center;gap:14px;padding:8px 16px;background:var(--panel);border-top:1px solid var(--line);min-height:50px;flex-wrap:wrap}
+#readout{color:var(--mute);font-variant-numeric:tabular-nums}
+#readout.warn{color:var(--warn)}
+#pager{display:flex;align-items:center;gap:8px;margin-left:auto}
+
+aside{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto}
+#panel{border:0;margin:0;padding:14px 16px;display:grid;gap:16px;min-width:0}
+#panel:disabled>:not(#who){opacity:.45}
+#who{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f{display:grid;gap:6px;min-width:0}
+.f>label,.f>.lab{color:var(--mute)}
+.line{display:flex;align-items:center;gap:8px}
+.line input[type=number]{width:74px}
+#panel .line input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;margin:0;flex:none}
+#revF label{color:inherit}
+.hint{color:var(--mute);font-size:12.5px;margin:0}
+.seg{display:flex;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.seg label{flex:1;text-align:center;padding:6px 4px;position:relative;cursor:pointer}
+.seg label+label{border-left:1px solid var(--line)}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg label:has(:checked){background:var(--on);font-weight:600}
+.seg label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:-2px}
+.end{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:16px}
+
+#start{display:none;flex:1;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px;margin:24px;border:2px dashed var(--line);border-radius:8px}
+#start h2{margin:0;font-size:22px;text-wrap:balance}
+#start p{margin:0;color:var(--mute);max-width:52ch}
+.empty #start{display:grid}.empty #work,.empty .tools,.empty .out{display:none}
+body.drop{outline:3px solid var(--accent);outline-offset:-3px}
+body.drop #start{border-color:var(--accent)}
+.busy #work{opacity:.6}
+
+@media (max-width:980px){
+  html,body{height:auto}body{min-height:100vh}
+  #work{grid-template-columns:minmax(0,1fr) 270px}
+  .docs{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--line)}
+  #list{max-height:40vh}#mat{min-height:420px}
+}
+@media (max-width:640px){
+  #work{display:flex;flex-direction:column}.out{margin-left:0;flex-wrap:wrap}
+  aside{border-left:0;border-top:1px solid var(--line)}#mat{flex:none;height:360px;min-height:0}
+}
+</style>
+</head>
+<body class="empty">
+<header>
+  <h1>Page merger</h1>
+  <div class="tools">
+    <button id="add" type="button">Add files</button>
+    <button id="sort" type="button">Sort by name</button>
+    <button id="flip" type="button" title="The last page of the final PDF becomes the first">Reverse all pages</button>
+    <button id="clear" type="button">Remove all</button>
+  </div>
+  <span id="status" role="status"></span>
+  <div class="out">
+    <label for="outname">File name</label>
+    <input id="outname" type="text" value="merged" spellcheck="false">
+    <button id="make" type="button" class="main">Create PDF</button>
+  </div>
+</header>
+<div id="notice" role="status" hidden></div>
+<input id="file" type="file" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.jfif,.bmp,.dib,.gif,.webp,.svg,.tif,.tiff">
+
+<section id="start">
+  <h2>Drop images and PDFs here</h2>
+  <p>PDF, JPG, PNG, BMP, TIFF, GIF, WebP and SVG. Files stay on this computer; nothing is uploaded.</p>
+  <button id="add2" type="button" class="main">Choose files</button>
+</section>
+
+<main id="work">
+  <section class="docs" aria-label="Documents">
+    <div class="bar" id="count"></div>
+    <ol id="list"></ol>
+  </section>
+  <section class="stage" aria-label="Preview">
+    <div id="mat"><canvas id="sheet" hidden></canvas></div>
+    <div class="under">
+      <span id="readout"></span>
+      <div id="pager"><button id="prev" type="button">Previous</button><span id="pageno"></span><button id="next" type="button">Next</button></div>
+    </div>
+  </section>
+  <aside aria-label="Size settings">
+    <fieldset id="panel">
+      <div id="who"></div>
+      <div class="f">
+        <label for="page">Page size</label>
+        <select id="page"><option value="match">Same as content</option><option value="custom">Custom</option></select>
+      </div>
+      <div class="f" id="customF">
+        <span class="lab">Width × height (mm)</span>
+        <div class="line"><input id="cw" type="number" min="5" max="5000" aria-label="Page width in mm"> × <input id="ch" type="number" min="5" max="5000" aria-label="Page height in mm"></div>
+      </div>
+      <div class="f" id="orientF">
+        <span class="lab">Orientation</span>
+        <div class="seg">
+          <label><input type="radio" name="orient" value="auto">Auto</label>
+          <label><input type="radio" name="orient" value="portrait">Portrait</label>
+          <label><input type="radio" name="orient" value="landscape">Landscape</label>
+        </div>
+      </div>
+      <div class="f" id="modeF">
+        <span class="lab">Content size</span>
+        <div class="seg">
+          <label><input type="radio" name="mode" value="fit">Fit to page</label>
+          <label><input type="radio" name="mode" value="actual">Actual size</label>
+        </div>
+      </div>
+      <div class="f">
+        <label for="scale">Scale</label>
+        <div class="line"><input id="scale" type="range" min="10" max="200" step="1"><input id="scaleN" type="number" min="1" max="1000" aria-label="Scale in percent">%</div>
+        <p class="hint" id="scaleHint"></p>
+      </div>
+      <div class="f">
+        <label for="margin">Margin (mm)</label>
+        <div class="line"><input id="margin" type="number" min="0" max="200"></div>
+      </div>
+      <div class="f">
+        <span class="lab">Rotate</span>
+        <div class="line"><button id="rotL" type="button">Left 90°</button><button id="rotR" type="button">Right 90°</button></div>
+      </div>
+      <div class="f" id="revF">
+        <span class="lab">Page order</span>
+        <label class="line"><input id="rev" type="checkbox">Reverse the pages of this document</label>
+      </div>
+      <div class="end">
+        <button id="all" type="button">Apply size to all documents</button>
+        <button id="reset" type="button">Reset</button>
+        <p class="hint">Ctrl-click or Shift-click documents to change several at once.</p>
+      </div>
+    </fieldset>
+  </aside>
+</main>
+<script type="text/plain" id="third-party-licences">/*LICENCES*/</script>
+<script type="module">/*BUNDLE*/</script>
+</body>
+</html>
