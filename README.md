@@ -4,7 +4,9 @@ Merge images and PDFs into one PDF, choosing the order and the page size of each
 
 The tool is a single HTML file. It opens in a browser, needs no installation or internet connection, and never uploads your files.
 
-![Page merger](docs/screenshot.png)
+**[Open Page merger online][site]**
+
+[![Page merger](docs/screenshot.png)][site]
 
 ## Why another PDF tool?
 
@@ -33,7 +35,7 @@ If you only need to join a few PDFs as they are, any of these tools will do.
 
 Two ways, with the same features:
 
-- **Online:** open the project's website, linked under *About* on the repository page. Your files are still processed in your browser and are not uploaded.
+- **Online:** [open the tool][site] in your browser. Your files are still processed in your browser and are not uploaded.
 - **Offline:** download `page_merger.html` from the Releases page, or [build it](#build-it), and open it in your browser.
 
 What it does:
@@ -73,10 +75,6 @@ npm test
 | `build.js` | Bundles everything into one file |
 | `test/` | Browser tests and their sample files |
 
-## Website
-
-GitHub Actions publishes the tool with GitHub Pages after every push to `main` that passes the tests. To enable it once: **Settings > Pages > Source > GitHub Actions**.
-
 ## Release
 
 Push a version tag. GitHub Actions runs the tests, then attaches `page_merger.html` to a new release.
@@ -93,3 +91,5 @@ Released under the [MIT License](LICENSE).
 It includes these libraries under their own licences:
 
 [@cantoo/pdf-lib](https://github.com/cantoo-scribe/pdf-lib) (MIT) writes the PDF, [PDF.js](https://github.com/mozilla/pdf.js) (Apache 2.0) draws the previews and [UTIF](https://github.com/photopea/UTIF.js) (MIT) reads TIFF files. Their licences, and those of their dependencies, are embedded in the built file.
+
+[site]: https://kockot.github.io/page-merger/
